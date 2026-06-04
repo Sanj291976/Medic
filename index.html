@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>NutriScan AI — Food Health Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06100a;--bg2:#0a1810;--bg3:#0f2016;--bg4:#162a1c;
+  --green:#4ecb71;--green2:#2d9e5f;--green3:#1a6e40;
+  --text:#e4f2ea;--text2:#9abfa8;--text3:#5a8a6a;
+  --border:#1e3828;--border2:#2a4a34;
+  --yellow:#f0c040;--red:#f07060;--orange:#f09040;
+  --card:#0d1e14;
+}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(78,203,113,0.3)}50%{box-shadow:0 0 0 8px rgba(78,203,113,0)}}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--bg2),var(--bg3));padding:18px 16px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.header-inner{max-width:520px;margin:0 auto}
+.header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--green);letter-spacing:-0.5px}
+.logo span{color:var(--text2);font-size:12px;display:block;font-family:'DM Sans',sans-serif;font-weight:400;margin-top:1px}
+.profile-btn{background:var(--bg4);border:1px solid var(--border2);border-radius:12px;padding:8px 14px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px}
+.profile-btn.has-profile{border-color:var(--green3);color:var(--green)}
+.profile-btn:hover{background:var(--bg3);border-color:var(--green3)}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+.tab{flex:1;padding:10px 0;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;transition:all 0.2s;background:transparent;color:var(--text3)}
+.tab.active{background:linear-gradient(135deg,var(--green2),var(--green3));color:#fff}
+
+/* MAIN */
+.main{max-width:520px;margin:0 auto;padding:18px 14px 60px}
+
+/* UPLOAD */
+.input-mode-row{display:flex;gap:8px;margin-bottom:12px}
+.mode-btn{flex:1;padding:11px 6px;border-radius:12px;border:1.5px solid var(--border2);background:var(--card);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mode-btn span.micon{font-size:20px}
+.mode-btn.active{border-color:var(--green2);background:var(--bg3);color:var(--green)}
+.upload-zone{border:2px dashed var(--border2);border-radius:18px;padding:36px 20px;text-align:center;cursor:pointer;background:var(--card);transition:all 0.25s;margin-bottom:14px;position:relative;overflow:hidden}
+.upload-zone:hover{border-color:var(--green3);background:var(--bg3)}
+.upload-zone.has-img{padding:6px;border-style:solid;border-color:var(--green3)}
+.upload-zone img{width:100%;border-radius:13px;display:block;max-height:300px;object-fit:cover}
+.upload-icon{font-size:44px;margin-bottom:10px}
+.upload-title{color:var(--green);font-size:16px;font-weight:600;margin-bottom:6px}
+.upload-sub{color:var(--text3);font-size:12px}
+.upload-overlay{position:absolute;inset:0;background:rgba(6,16,10,0.7);display:flex;align-items:center;justify-content:center;border-radius:16px;cursor:pointer}
+.upload-overlay-text{color:var(--green);font-size:13px;font-weight:600;background:var(--bg3);padding:8px 16px;border-radius:20px;border:1px solid var(--border2)}
+.text-input-box{background:var(--card);border:2px solid var(--border2);border-radius:18px;padding:18px;margin-bottom:14px}
+.text-input-box textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;min-height:90px;line-height:1.6}
+.text-input-box textarea:focus{outline:none;border-color:var(--green3)}
+.text-input-label{color:var(--green);font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.text-examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.text-example{background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--text2);cursor:pointer;transition:all 0.15s}
+.text-example:hover{border-color:var(--green3);color:var(--green)}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-bottom:14px}
+.btn{padding:13px 0;border-radius:13px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{flex:2;background:linear-gradient(135deg,var(--green2),var(--green3));color:#fff}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-primary:disabled{opacity:0.6;cursor:wait}
+.btn-secondary{flex:1;background:var(--bg4);border:1px solid var(--border2);color:var(--text2)}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,0.25);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block}
+
+/* NOTICE */
+.notice{background:#1a150a;border:1px solid #4a3808;border-radius:13px;padding:13px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+.notice-icon{font-size:18px;flex-shrink:0}
+.notice-title{color:var(--yellow);font-size:13px;font-weight:600;margin-bottom:3px}
+.notice-sub{color:#8a7840;font-size:12px;line-height:1.5}
+.notice-link{color:var(--yellow);text-decoration:underline;cursor:pointer}
+
+/* RESULT CARDS */
+.result{animation:fadeIn 0.4s ease}
+.result-header{background:var(--card);border-radius:16px 16px 0 0;padding:16px;border:1px solid var(--border);border-bottom:none}
+.result-name{font-family:'Playfair Display',serif;font-size:18px;color:var(--green);margin-bottom:4px}
+.result-sub{color:var(--text3);font-size:12px}
+.calorie-badge{display:inline-flex;align-items:baseline;gap:4px;background:var(--bg3);border-radius:12px;padding:10px 20px;margin:0 auto 16px;display:block;width:fit-content}
+.cal-num{font-family:'Playfair Display',serif;font-size:36px;color:var(--green);font-weight:700}
+.cal-unit{color:var(--text2);font-size:13px}
+
+.section{background:var(--card);border:1px solid var(--border);padding:16px;margin-top:1px}
+.section:last-child{border-radius:0 0 16px 16px}
+.section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;text-transform:uppercase}
+
+/* NUTRIENT BARS */
+.nutrient-bar{margin-bottom:12px}
+.nutrient-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.nutrient-label{color:var(--text2);font-size:13px}
+.nutrient-value{color:var(--text);font-size:13px;font-weight:600}
+.bar-track{background:var(--bg3);border-radius:6px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width 0.9s cubic-bezier(.4,0,.2,1)}
+
+/* VITAMIN CHIPS */
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--text2)}
+.chip b{color:var(--green)}
+
+/* IMPACT */
+.verdict-box{border-radius:13px;padding:14px;text-align:center;margin-bottom:0}
+.verdict-box.safe{background:#0a2218;border:1px solid var(--green3)}
+.verdict-box.caution{background:#1a1508;border:1px solid #4a3808}
+.verdict-box.warn{background:#1e0c08;border:1px solid #6a2a18}
+.verdict-icon{font-size:28px;margin-bottom:6px}
+.verdict-text{font-size:16px;font-weight:700;margin-bottom:4px}
+.verdict-box.safe .verdict-text{color:var(--green)}
+.verdict-box.caution .verdict-text{color:var(--yellow)}
+.verdict-box.warn .verdict-text{color:var(--red)}
+.verdict-summary{font-size:12px;color:var(--text2)}
+
+.impact-item{background:var(--bg3);border-radius:12px;padding:13px;margin-bottom:10px}
+.impact-header{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.impact-icon{font-size:20px}
+.impact-name{font-size:14px;font-weight:600;color:var(--text)}
+.impact-badge{margin-left:auto;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:0.5px}
+.badge-good{background:#0d3020;color:var(--green)}
+.badge-caution{background:#2a2008;color:var(--yellow)}
+.badge-warning{background:#2a1008;color:var(--red)}
+.impact-detail{color:var(--text2);font-size:12px;line-height:1.65}
+
+.recommend-box{background:var(--bg3);border-radius:12px;padding:14px}
+.recommend-title{color:var(--green);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.recommend-text{color:var(--text2);font-size:13px;line-height:1.65}
+
+/* HOW TO USE */
+.how-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:10px}
+.how-title{color:var(--green);font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:14px}
+.how-item{display:flex;gap:12px;margin-bottom:14px}
+.how-item:last-child{margin-bottom:0}
+.how-icon{font-size:22px;flex-shrink:0}
+.how-item-title{color:var(--text);font-size:13px;font-weight:600;margin-bottom:3px}
+.how-item-sub{color:var(--text3);font-size:12px;line-height:1.5}
+
+/* ERROR */
+.error-box{background:#1e0808;border:1px solid #6a2020;border-radius:12px;padding:14px;color:#f08080;font-size:13px;margin-bottom:12px}
+
+/* ===== PROFILE MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;overflow-y:auto;padding:16px 0 40px}
+.modal{max-width:520px;margin:0 auto;background:var(--bg2);border-radius:20px;padding:22px;border:1px solid var(--border)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--green)}
+.close-btn{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-label{color:var(--text2);font-size:11px;font-weight:600}
+.form-label .normal{color:var(--text3);font-size:10px;margin-left:4px}
+.form-input{background:var(--bg4);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%}
+.form-input:focus{outline:none;border-color:var(--green3)}
+.form-select{background:var(--bg4);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%}
+.form-textarea{background:var(--bg4);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;resize:vertical;min-height:70px}
+
+.section-divider{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.section-divider-title{color:var(--green);font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:12px}
+
+.checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checkbox-item{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text2);font-size:13px}
+.checkbox-item input{accent-color:var(--green);width:15px;height:15px;cursor:pointer}
+
+.save-btn{width:100%;background:linear-gradient(135deg,var(--green2),var(--green3));border:none;border-radius:13px;padding:15px;color:#fff;font-family:'Playfair Display',serif;font-size:16px;cursor:pointer;margin-top:16px;letter-spacing:0.3px}
+.save-btn:hover{filter:brightness(1.1)}
+
+/* PROFILE SUMMARY CHIP */
+.profile-chip{background:var(--bg3);border-radius:12px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--green3);display:flex;align-items:center;gap:10px}
+.profile-chip-icon{font-size:24px}
+.profile-chip-name{color:var(--green);font-size:14px;font-weight:600}
+.profile-chip-sub{color:var(--text3);font-size:11px}
+
+/* ===== FULL REPORT STYLES ===== */
+.rpt-score-section{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.rpt-ring{flex-shrink:0}
+.rpt-verdict-block{flex:1;min-width:160px}
+.rpt-verdict-icon{font-size:26px;margin-bottom:6px}
+.rpt-verdict-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.rpt-verdict-summary{color:var(--text2);font-size:13px;line-height:1.6}
+
+.rpt-cats{display:flex;flex-direction:column;gap:10px}
+.rpt-cat{border-radius:13px;padding:13px}
+.rpt-cat-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rpt-cat-icon{font-size:20px;flex-shrink:0}
+.rpt-cat-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.rpt-cat-score{font-size:18px;font-weight:700;font-family:'Playfair Display',serif;flex-shrink:0}
+.rpt-bar-track{background:var(--bg);border-radius:6px;height:7px;overflow:hidden;margin-bottom:8px}
+.rpt-bar-fill{height:100%;border-radius:6px}
+.rpt-cat-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;border-radius:20px;padding:3px 10px;margin-bottom:8px}
+.rpt-patient-val{font-size:11px;color:var(--text3);margin-bottom:4px;padding:6px 8px;background:var(--bg);border-radius:7px}
+.rpt-patient-val b{color:var(--text2)}
+.rpt-food-impact{font-size:11px;color:#7090a8;margin-bottom:6px;padding:5px 8px;background:#0a1420;border-radius:7px}
+.rpt-analysis{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:6px}
+.rpt-tip{font-size:12px;color:#c0d890;background:#0d2010;border-radius:8px;padding:7px 10px;border-left:3px solid var(--green3)}
+
+.rpt-nut-item{font-size:13px;padding:8px 12px;border-radius:9px;margin-bottom:7px;line-height:1.5}
+.rpt-nut-good{background:#0a2218;color:#a0e0b0}
+.rpt-nut-warn{background:#1a1508;color:#e0c080}
+.rpt-nut-neu{background:var(--bg3);color:var(--text2)}
+
+/* BOOST MEAL */
+.rpt-boost-section{background:linear-gradient(135deg,#0a1f14,#0d2a1a)!important;border-color:#1e4a28!important}
+.boost-headline{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.boost-item{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--border)}
+.boost-item-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px}
+.boost-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.boost-item-main{flex:1}
+.boost-item-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.boost-benefit{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.5px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;color:var(--green)}
+.boost-priority{font-size:9px;font-weight:700;letter-spacing:0.5px;border-radius:20px;padding:3px 8px;border:1px solid;flex-shrink:0;margin-top:2px}
+.boost-reason{font-size:12px;color:var(--text2);line-height:1.6;padding-left:32px}
+.reduce-item{display:flex;align-items:flex-start;gap:10px;background:#1a0c08;border:1px solid #4a2018;border-radius:11px;padding:11px;margin-bottom:8px}
+.reduce-name{font-size:13px;font-weight:600;color:#f09080;margin-bottom:3px}
+.reduce-reason{font-size:12px;color:#a06858;line-height:1.5}
+.cook-tip{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px;color:var(--text2);font-size:13px;line-height:1.6}
+.cook-num{background:var(--green3);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.rpt-pairing{background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--border)}
+
+.rpt-meta-card{background:var(--bg3);border-radius:12px;padding:12px;text-align:center}
+.rpt-meta-icon{font-size:22px;margin-bottom:5px}
+.rpt-meta-title{color:var(--text3);font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:5px}
+.rpt-meta-val{color:var(--text);font-size:12px;line-height:1.5}
+
+.rpt-meds-box{background:#1a0f08;border:1px solid #5a3a18;border-radius:12px;padding:13px;color:#d0a070;font-size:13px;line-height:1.65}
+
+.alt-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.alt-arrow{color:var(--green);font-size:16px;flex-shrink:0;margin-top:1px}
+.alt-food{color:var(--text);font-size:13px;font-weight:600;margin-bottom:2px}
+.alt-reason{color:var(--text3);font-size:12px;line-height:1.5}
+
+.rpt-doctor-note{background:#1a0808;border:1px solid #6a2828;border-radius:12px;padding:13px;color:#e09090;font-size:13px;line-height:1.65}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-row">
+      <div class="logo">🌿 NutriScan AI<span>Personalized food health analyzer</span></div>
+      <button class="profile-btn" id="profileBtn" onclick="openProfile()">
+        <span id="profileBtnIcon">＋</span> <span id="profileBtnText">Add Profile</span>
+      </button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tab-analyze" onclick="switchTab('analyze')">🔍 Nutrition Info</button>
+      <button class="tab" id="tab-impact" onclick="switchTab('impact')">🔬 Health Impact</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Profile Chip (hidden until saved) -->
+  <div class="profile-chip" id="profileChip" style="display:none">
+    <div class="profile-chip-icon">🧑‍⚕️</div>
+    <div>
+      <div class="profile-chip-name" id="profileChipName"></div>
+      <div class="profile-chip-sub" id="profileChipSub"></div>
+    </div>
+  </div>
+
+  <!-- No Profile Notice (impact tab only) -->
+  <div class="notice" id="noProfileNotice" style="display:none">
+    <div class="notice-icon">⚠️</div>
+    <div>
+      <div class="notice-title">Medical profile needed</div>
+      <div class="notice-sub">Add your medical details for a personalized health impact analysis. <span class="notice-link" onclick="openProfile()">Add profile →</span></div>
+    </div>
+  </div>
+
+  <!-- Input Mode Selector -->
+  <div class="input-mode-row">
+    <button class="mode-btn active" id="modeCamera" onclick="setMode('camera')">
+      <span class="micon">📷</span>Camera
+    </button>
+    <button class="mode-btn" id="modeGallery" onclick="setMode('gallery')">
+      <span class="micon">🖼️</span>Gallery
+    </button>
+    <button class="mode-btn" id="modeText" onclick="setMode('text')">
+      <span class="micon">✏️</span>Type Food
+    </button>
+  </div>
+
+  <!-- Camera input (with capture) -->
+  <input type="file" id="fileCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)"/>
+  <!-- Gallery input (no capture — opens gallery) -->
+  <input type="file" id="fileGalleryInput" accept="image/*" style="display:none" onchange="handleFile(event)"/>
+
+  <!-- Photo Upload Zone (camera + gallery modes) -->
+  <div class="upload-zone" id="uploadZone" onclick="triggerUpload()">
+    <div id="uploadPlaceholder">
+      <div class="upload-icon" id="uploadIcon">📷</div>
+      <div class="upload-title" id="uploadTitle">Open Camera</div>
+      <div class="upload-sub" id="uploadSub">Tap to take a food photo</div>
+    </div>
+    <img id="previewImg" style="display:none" alt="Food preview"/>
+    <div class="upload-overlay" id="changeOverlay" style="display:none" onclick="triggerUpload()">
+      <div class="upload-overlay-text">📷 Change Photo</div>
+    </div>
+  </div>
+
+  <!-- Text Input Zone (type mode) -->
+  <div class="text-input-box" id="textInputBox" style="display:none">
+    <div class="text-input-label">✏️ Type the food name or describe your meal</div>
+    <textarea id="foodTextInput" placeholder="e.g. 2 chapati with dal and sabzi&#10;or: plate of biryani with raita&#10;or: 1 cup rice + chicken curry"></textarea>
+    <div class="text-examples">
+      <span class="text-example" onclick="setFoodText('Rice and Dal')">Rice &amp; Dal</span>
+      <span class="text-example" onclick="setFoodText('Chicken Biryani')">Chicken Biryani</span>
+      <span class="text-example" onclick="setFoodText('2 Chapati with sabzi')">Chapati &amp; Sabzi</span>
+      <span class="text-example" onclick="setFoodText('Idli Sambar')">Idli Sambar</span>
+      <span class="text-example" onclick="setFoodText('Egg omelette with bread')">Egg &amp; Bread</span>
+      <span class="text-example" onclick="setFoodText('Aloo Paratha with curd')">Aloo Paratha</span>
+      <span class="text-example" onclick="setFoodText('Banana 1 medium')">Banana</span>
+      <span class="text-example" onclick="setFoodText('Pizza 2 slices')">Pizza</span>
+    </div>
+  </div>
+
+  <!-- Analyze Buttons -->
+  <div class="btn-row" id="btnRow" style="display:none">
+    <button class="btn btn-secondary" onclick="resetInput()">🗑 Clear</button>
+    <button class="btn btn-primary" id="analyzeBtn" onclick="analyze()">
+      <span id="btnIcon">🔍</span> <span id="btnText">Analyze Nutrition</span>
+    </button>
+  </div>
+  <!-- Text mode analyze button shown separately -->
+  <div id="textBtnRow" style="display:none;margin-bottom:14px">
+    <button class="btn btn-primary" id="textAnalyzeBtn" onclick="analyze()" style="width:100%">
+      <span id="textBtnIcon">🔍</span> <span id="textBtnText">Analyze Nutrition</span>
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox" style="display:none"></div>
+
+  <!-- Result -->
+  <div id="resultArea"></div>
+
+  <!-- How To Use -->
+  <div class="how-box" id="howBox">
+    <div class="how-title">HOW TO USE</div>
+    <div class="how-item">
+      <div class="how-icon">🔍</div>
+      <div><div class="how-item-title">Nutrition Mode</div><div class="how-item-sub">Take a photo before eating — get full nutrition: protein, carbs, fat, fiber, sugar, sodium, vitamins & minerals.</div></div>
+    </div>
+    <div class="how-item">
+      <div class="how-icon">🩺</div>
+      <div><div class="how-item-title">Add Medical Profile</div><div class="how-item-sub">Enter your blood reports, BP, sugar, hemoglobin, kidney & liver values once — saved on your device.</div></div>
+    </div>
+    <div class="how-item">
+      <div class="how-icon">🔬</div>
+      <div><div class="how-item-title">Health Impact Mode</div><div class="how-item-sub">After adding profile, see exactly how a food will affect your blood sugar, BP, kidneys, liver and more.</div></div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ===== PROFILE MODAL ===== -->
+<div class="modal-overlay" id="profileModal" style="display:none">
+<div class="modal">
+  <div class="modal-header">
+    <div class="modal-title">🩺 My Medical Profile</div>
+    <button class="close-btn" onclick="closeProfile()">✕</button>
+  </div>
+
+  <!-- Basic Info -->
+  <div class="section-divider">
+    <div class="section-divider-title">BASIC INFORMATION</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="p_name" type="text" placeholder="Your name"/></div>
+      <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="p_age" type="number" placeholder="Years"/></div>
+      <div class="form-group"><label class="form-label">Gender</label>
+        <select class="form-select" id="p_gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label class="form-label">Blood Group</label>
+        <select class="form-select" id="p_blood"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="form-group"><label class="form-label">Weight (kg)</label><input class="form-input" id="p_weight" type="number" placeholder="e.g. 68"/></div>
+      <div class="form-group"><label class="form-label">Height (cm)</label><input class="form-input" id="p_height" type="number" placeholder="e.g. 165"/></div>
+    </div>
+  </div>
+
+  <!-- Vitals -->
+  <div class="section-divider">
+    <div class="section-divider-title">VITALS</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Systolic BP (mmHg)<span class="normal">Normal: 90–120</span></label><input class="form-input" id="p_bp_sys" type="number" placeholder="e.g. 120"/></div>
+      <div class="form-group"><label class="form-label">Diastolic BP (mmHg)<span class="normal">Normal: 60–80</span></label><input class="form-input" id="p_bp_dia" type="number" placeholder="e.g. 80"/></div>
+      <div class="form-group"><label class="form-label">Pulse / HR (bpm)<span class="normal">Normal: 60–100</span></label><input class="form-input" id="p_pulse" type="number" placeholder="e.g. 72"/></div>
+      <div class="form-group"><label class="form-label">SpO₂ (%)<span class="normal">Normal: 95–100</span></label><input class="form-input" id="p_spo2" type="number" placeholder="e.g. 98"/></div>
+      <div class="form-group"><label class="form-label">Body Temp (°F)<span class="normal">Normal: 97–99</span></label><input class="form-input" id="p_temp" type="number" placeholder="e.g. 98.6"/></div>
+      <div class="form-group"><label class="form-label">BMI (auto/manual)</label><input class="form-input" id="p_bmi" type="number" placeholder="e.g. 24.5" readonly style="background:#0a1510;color:var(--text3)"/></div>
+    </div>
+  </div>
+
+  <!-- Blood Sugar -->
+  <div class="section-divider">
+    <div class="section-divider-title">BLOOD SUGAR</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Fasting Glucose (mg/dL)<span class="normal">70–100</span></label><input class="form-input" id="p_glucose_f" type="number" placeholder="e.g. 90"/></div>
+      <div class="form-group"><label class="form-label">PP Glucose (mg/dL)<span class="normal">&lt;140</span></label><input class="form-input" id="p_glucose_pp" type="number" placeholder="e.g. 120"/></div>
+      <div class="form-group"><label class="form-label">HbA1c (%)<span class="normal">&lt;5.7</span></label><input class="form-input" id="p_hba1c" type="number" step="0.1" placeholder="e.g. 5.4"/></div>
+      <div class="form-group"><label class="form-label">Random Blood Sugar<span class="normal">&lt;140</span></label><input class="form-input" id="p_glucose_r" type="number" placeholder="e.g. 110"/></div>
+    </div>
+  </div>
+
+  <!-- Blood CBC -->
+  <div class="section-divider">
+    <div class="section-divider-title">COMPLETE BLOOD COUNT (CBC)</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Hemoglobin (g/dL)<span class="normal">M:13–17 F:12–15</span></label><input class="form-input" id="p_hb" type="number" step="0.1" placeholder="e.g. 14.5"/></div>
+      <div class="form-group"><label class="form-label">Hematocrit (%)<span class="normal">M:40–52 F:36–48</span></label><input class="form-input" id="p_hct" type="number" placeholder="e.g. 42"/></div>
+      <div class="form-group"><label class="form-label">WBC (×10³/µL)<span class="normal">4.5–11</span></label><input class="form-input" id="p_wbc" type="number" step="0.1" placeholder="e.g. 7.5"/></div>
+      <div class="form-group"><label class="form-label">Platelets (×10³/µL)<span class="normal">150–400</span></label><input class="form-input" id="p_plt" type="number" placeholder="e.g. 250"/></div>
+      <div class="form-group"><label class="form-label">RBC (×10⁶/µL)<span class="normal">M:4.5–5.9</span></label><input class="form-input" id="p_rbc" type="number" step="0.01" placeholder="e.g. 5.0"/></div>
+      <div class="form-group"><label class="form-label">MCV (fL)<span class="normal">80–100</span></label><input class="form-input" id="p_mcv" type="number" placeholder="e.g. 88"/></div>
+    </div>
+  </div>
+
+  <!-- Lipid Profile -->
+  <div class="section-divider">
+    <div class="section-divider-title">LIPID PROFILE</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Total Cholesterol (mg/dL)<span class="normal">&lt;200</span></label><input class="form-input" id="p_chol" type="number" placeholder="e.g. 180"/></div>
+      <div class="form-group"><label class="form-label">LDL (mg/dL)<span class="normal">&lt;100</span></label><input class="form-input" id="p_ldl" type="number" placeholder="e.g. 110"/></div>
+      <div class="form-group"><label class="form-label">HDL (mg/dL)<span class="normal">M:&gt;40 F:&gt;50</span></label><input class="form-input" id="p_hdl" type="number" placeholder="e.g. 55"/></div>
+      <div class="form-group"><label class="form-label">Triglycerides (mg/dL)<span class="normal">&lt;150</span></label><input class="form-input" id="p_tg" type="number" placeholder="e.g. 130"/></div>
+      <div class="form-group"><label class="form-label">VLDL (mg/dL)<span class="normal">&lt;30</span></label><input class="form-input" id="p_vldl" type="number" placeholder="e.g. 25"/></div>
+    </div>
+  </div>
+
+  <!-- Kidney Function -->
+  <div class="section-divider">
+    <div class="section-divider-title">KIDNEY FUNCTION (RFT)</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Urea (mg/dL)<span class="normal">15–45</span></label><input class="form-input" id="p_urea" type="number" placeholder="e.g. 28"/></div>
+      <div class="form-group"><label class="form-label">BUN (mg/dL)<span class="normal">7–20</span></label><input class="form-input" id="p_bun" type="number" placeholder="e.g. 14"/></div>
+      <div class="form-group"><label class="form-label">Creatinine (mg/dL)<span class="normal">0.6–1.2</span></label><input class="form-input" id="p_creatinine" type="number" step="0.01" placeholder="e.g. 0.9"/></div>
+      <div class="form-group"><label class="form-label">eGFR (mL/min)<span class="normal">&gt;60</span></label><input class="form-input" id="p_egfr" type="number" placeholder="e.g. 90"/></div>
+      <div class="form-group"><label class="form-label">Uric Acid (mg/dL)<span class="normal">3.5–7.2</span></label><input class="form-input" id="p_uric" type="number" step="0.1" placeholder="e.g. 5.5"/></div>
+    </div>
+  </div>
+
+  <!-- Electrolytes -->
+  <div class="section-divider">
+    <div class="section-divider-title">ELECTROLYTES</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Sodium (mEq/L)<span class="normal">136–145</span></label><input class="form-input" id="p_sodium" type="number" placeholder="e.g. 140"/></div>
+      <div class="form-group"><label class="form-label">Potassium (mEq/L)<span class="normal">3.5–5.0</span></label><input class="form-input" id="p_potassium" type="number" step="0.1" placeholder="e.g. 4.2"/></div>
+      <div class="form-group"><label class="form-label">Chloride (mEq/L)<span class="normal">98–107</span></label><input class="form-input" id="p_chloride" type="number" placeholder="e.g. 102"/></div>
+      <div class="form-group"><label class="form-label">Calcium (mg/dL)<span class="normal">8.5–10.5</span></label><input class="form-input" id="p_calcium" type="number" step="0.1" placeholder="e.g. 9.5"/></div>
+      <div class="form-group"><label class="form-label">Magnesium (mg/dL)<span class="normal">1.7–2.2</span></label><input class="form-input" id="p_mag" type="number" step="0.1" placeholder="e.g. 2.0"/></div>
+      <div class="form-group"><label class="form-label">Phosphorus (mg/dL)<span class="normal">2.5–4.5</span></label><input class="form-input" id="p_phos" type="number" step="0.1" placeholder="e.g. 3.5"/></div>
+    </div>
+  </div>
+
+  <!-- Liver Function -->
+  <div class="section-divider">
+    <div class="section-divider-title">LIVER FUNCTION (LFT)</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Bilirubin Total (mg/dL)<span class="normal">0.2–1.2</span></label><input class="form-input" id="p_bili_t" type="number" step="0.01" placeholder="e.g. 0.8"/></div>
+      <div class="form-group"><label class="form-label">Bilirubin Direct (mg/dL)<span class="normal">0–0.3</span></label><input class="form-input" id="p_bili_d" type="number" step="0.01" placeholder="e.g. 0.2"/></div>
+      <div class="form-group"><label class="form-label">SGOT/AST (U/L)<span class="normal">10–40</span></label><input class="form-input" id="p_ast" type="number" placeholder="e.g. 28"/></div>
+      <div class="form-group"><label class="form-label">SGPT/ALT (U/L)<span class="normal">7–56</span></label><input class="form-input" id="p_alt" type="number" placeholder="e.g. 32"/></div>
+      <div class="form-group"><label class="form-label">Alkaline Phos. (U/L)<span class="normal">44–147</span></label><input class="form-input" id="p_alp" type="number" placeholder="e.g. 90"/></div>
+      <div class="form-group"><label class="form-label">GGT (U/L)<span class="normal">9–48</span></label><input class="form-input" id="p_ggt" type="number" placeholder="e.g. 30"/></div>
+      <div class="form-group"><label class="form-label">Total Protein (g/dL)<span class="normal">6.3–8.2</span></label><input class="form-input" id="p_protein" type="number" step="0.1" placeholder="e.g. 7.2"/></div>
+      <div class="form-group"><label class="form-label">Albumin (g/dL)<span class="normal">3.5–5.0</span></label><input class="form-input" id="p_albumin" type="number" step="0.1" placeholder="e.g. 4.2"/></div>
+    </div>
+  </div>
+
+  <!-- Thyroid -->
+  <div class="section-divider">
+    <div class="section-divider-title">THYROID</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">TSH (mIU/L)<span class="normal">0.4–4.0</span></label><input class="form-input" id="p_tsh" type="number" step="0.01" placeholder="e.g. 1.8"/></div>
+      <div class="form-group"><label class="form-label">T3 (ng/dL)<span class="normal">80–200</span></label><input class="form-input" id="p_t3" type="number" placeholder="e.g. 130"/></div>
+      <div class="form-group"><label class="form-label">T4 (µg/dL)<span class="normal">5.1–14.1</span></label><input class="form-input" id="p_t4" type="number" step="0.1" placeholder="e.g. 9.5"/></div>
+      <div class="form-group"><label class="form-label">Free T4 (ng/dL)<span class="normal">0.8–1.8</span></label><input class="form-input" id="p_ft4" type="number" step="0.01" placeholder="e.g. 1.2"/></div>
+    </div>
+  </div>
+
+  <!-- Other Tests -->
+  <div class="section-divider">
+    <div class="section-divider-title">OTHER TESTS</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Vitamin D (ng/mL)<span class="normal">30–100</span></label><input class="form-input" id="p_vitd" type="number" placeholder="e.g. 45"/></div>
+      <div class="form-group"><label class="form-label">Vitamin B12 (pg/mL)<span class="normal">200–900</span></label><input class="form-input" id="p_b12" type="number" placeholder="e.g. 350"/></div>
+      <div class="form-group"><label class="form-label">Iron (µg/dL)<span class="normal">60–170</span></label><input class="form-input" id="p_iron" type="number" placeholder="e.g. 90"/></div>
+      <div class="form-group"><label class="form-label">Ferritin (ng/mL)<span class="normal">M:24–336</span></label><input class="form-input" id="p_ferritin" type="number" placeholder="e.g. 80"/></div>
+      <div class="form-group"><label class="form-label">CRP (mg/L)<span class="normal">&lt;3</span></label><input class="form-input" id="p_crp" type="number" step="0.1" placeholder="e.g. 1.5"/></div>
+      <div class="form-group"><label class="form-label">ESR (mm/hr)<span class="normal">M:&lt;15 F:&lt;20</span></label><input class="form-input" id="p_esr" type="number" placeholder="e.g. 10"/></div>
+    </div>
+  </div>
+
+  <!-- Conditions -->
+  <div class="section-divider">
+    <div class="section-divider-title">MEDICAL CONDITIONS</div>
+    <div class="checkbox-grid">
+      <label class="checkbox-item"><input type="checkbox" id="c_diabetes"/> Diabetes (T2)</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_diabetes1"/> Diabetes (T1)</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_hypertension"/> Hypertension</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_heart"/> Heart Disease</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_kidney"/> Kidney Disease (CKD)</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_liver"/> Liver Disease</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_anemia"/> Anemia</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_thyroid"/> Thyroid Disorder</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_gout"/> Gout</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_cholesterol"/> High Cholesterol</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_fatty"/> Fatty Liver (NAFLD)</label>
+      <label class="checkbox-item"><input type="checkbox" id="c_pcod"/> PCOD / PCOS</label>
+    </div>
+  </div>
+
+  <!-- Allergies / Notes -->
+  <div class="section-divider">
+    <div class="section-divider-title">ALLERGIES & NOTES</div>
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Food Allergies / Intolerances</label><input class="form-input" id="p_allergies" type="text" placeholder="e.g. Lactose intolerant, nuts allergy"/></div>
+      <div class="form-group full"><label class="form-label">Current Medications</label><input class="form-input" id="p_meds" type="text" placeholder="e.g. Metformin 500mg, Amlodipine 5mg"/></div>
+      <div class="form-group full"><label class="form-label">Additional Notes</label><textarea class="form-textarea" id="p_notes" placeholder="Any other relevant health info…"></textarea></div>
+    </div>
+  </div>
+
+  <button class="save-btn" onclick="saveProfile()">✓ Save Medical Profile</button>
+</div>
+</div><!-- end modal -->
+
+<script>
+// ===== STATE =====
+let currentTab = 'analyze';
+let imageBase64 = null;
+let inputMode = 'camera'; // camera | gallery | text
+let profile = JSON.parse(localStorage.getItem('nutriscan_profile') || 'null');
+
+// ===== INIT =====
+window.onload = () => {
+  if (profile) { renderProfileBtn(); loadProfileIntoForm(); }
+  updateTabUI();
+  calcBMI();
+  setMode('camera');
+};
+
+['p_weight','p_height'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcBMI);
+});
+function calcBMI() {
+  const w = parseFloat(document.getElementById('p_weight').value);
+  const h = parseFloat(document.getElementById('p_height').value) / 100;
+  if (w && h) document.getElementById('p_bmi').value = (w/(h*h)).toFixed(1);
+  else document.getElementById('p_bmi').value = '';
+}
+
+// ===== INPUT MODE =====
+function setMode(mode) {
+  inputMode = mode;
+  // button highlights
+  ['camera','gallery','text'].forEach(m => {
+    document.getElementById('modeCamera').className = 'mode-btn' + (m==='camera'&&mode===m?' active':'');
+    document.getElementById('modeGallery').className = 'mode-btn' + (m==='gallery'&&mode===m?' active':'');
+    document.getElementById('modeText').className = 'mode-btn' + (m==='text'&&mode===m?' active':'');
+  });
+  document.getElementById('mode'+mode.charAt(0).toUpperCase()+mode.slice(1)).className = 'mode-btn active';
+
+  // show/hide zones
+  const photoZone = document.getElementById('uploadZone');
+  const textZone = document.getElementById('textInputBox');
+  const textBtnRow = document.getElementById('textBtnRow');
+  const btnRow = document.getElementById('btnRow');
+
+  if (mode === 'text') {
+    photoZone.style.display = 'none';
+    textZone.style.display = 'block';
+    btnRow.style.display = 'none';
+    textBtnRow.style.display = 'block';
+    imageBase64 = null;
+  } else {
+    photoZone.style.display = 'block';
+    textZone.style.display = 'none';
+    textBtnRow.style.display = 'none';
+    // reset photo
+    resetPhotoZone();
+    if (mode === 'camera') {
+      document.getElementById('uploadIcon').textContent = '📷';
+      document.getElementById('uploadTitle').textContent = 'Open Camera';
+      document.getElementById('uploadSub').textContent = 'Tap to take a food photo';
+    } else {
+      document.getElementById('uploadIcon').textContent = '🖼️';
+      document.getElementById('uploadTitle').textContent = 'Choose from Gallery';
+      document.getElementById('uploadSub').textContent = 'Select a food photo from your phone';
+    }
+  }
+  document.getElementById('resultArea').innerHTML = '';
+  document.getElementById('errorBox').style.display = 'none';
+  updateAnalyzeBtns();
+}
+
+function resetPhotoZone() {
+  imageBase64 = null;
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('previewImg').src = '';
+  document.getElementById('uploadPlaceholder').style.display = 'block';
+  document.getElementById('changeOverlay').style.display = 'none';
+  document.getElementById('uploadZone').classList.remove('has-img');
+  document.getElementById('btnRow').style.display = 'none';
+  document.getElementById('fileCameraInput').value = '';
+  document.getElementById('fileGalleryInput').value = '';
+}
+
+function triggerUpload() {
+  if (inputMode === 'camera') document.getElementById('fileCameraInput').click();
+  else document.getElementById('fileGalleryInput').click();
+}
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const src = ev.target.result;
+    imageBase64 = src.split(',')[1];
+    const img = document.getElementById('previewImg');
+    img.src = src;
+    img.style.display = 'block';
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+    document.getElementById('changeOverlay').style.display = 'flex';
+    document.getElementById('uploadZone').classList.add('has-img');
+    document.getElementById('btnRow').style.display = 'flex';
+    document.getElementById('resultArea').innerHTML = '';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('howBox').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetInput() {
+  if (inputMode === 'text') {
+    document.getElementById('foodTextInput').value = '';
+    document.getElementById('resultArea').innerHTML = '';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('howBox').style.display = 'block';
+  } else {
+    resetPhotoZone();
+    document.getElementById('resultArea').innerHTML = '';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('howBox').style.display = 'block';
+  }
+}
+
+function setFoodText(text) {
+  document.getElementById('foodTextInput').value = text;
+  document.getElementById('foodTextInput').focus();
+}
+
+function updateAnalyzeBtns() {
+  const label = currentTab === 'analyze' ? ['🔍','Analyze Nutrition'] : ['🔬','Analyze Health Impact'];
+  ['btnIcon','textBtnIcon'].forEach((id,i) => { const el = document.getElementById(id); if(el) el.textContent = label[0]; });
+  ['btnText','textBtnText'].forEach((id,i) => { const el = document.getElementById(id); if(el) el.textContent = label[1]; });
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  currentTab = tab;
+  updateTabUI();
+  document.getElementById('resultArea').innerHTML = '';
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+function updateTabUI() {
+  document.getElementById('tab-analyze').className = 'tab' + (currentTab==='analyze'?' active':'');
+  document.getElementById('tab-impact').className = 'tab' + (currentTab==='impact'?' active':'');
+  document.getElementById('noProfileNotice').style.display = (currentTab==='impact' && !profile) ? 'flex' : 'none';
+  updateAnalyzeBtns();
+}
+
+// ===== ANALYZE =====
+async function analyze() {
+  const isText = inputMode === 'text';
+  const foodText = isText ? document.getElementById('foodTextInput').value.trim() : '';
+  if (!isText && !imageBase64) return;
+  if (isText && !foodText) { showError('Please type a food name or description.'); return; }
+
+  const activeBtn = isText ? document.getElementById('textAnalyzeBtn') : document.getElementById('analyzeBtn');
+  activeBtn.disabled = true;
+  activeBtn.innerHTML = '<span class="spinner"></span> Analyzing…';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('resultArea').innerHTML = '';
+
+  const systemPrompt = currentTab === 'analyze' ? buildNutritionPrompt() : buildImpactPrompt();
+
+  try {
+    // Build content array
+    const contentArr = [];
+    if (!isText) {
+      contentArr.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } });
+    }
+    const userText = isText
+      ? (currentTab === 'analyze'
+          ? `Analyze the nutrition of this food: "${foodText}". Respond only with the JSON.`
+          : `Analyze how this food will affect my health: "${foodText}". Respond only with the JSON.`)
+      : (currentTab === 'analyze'
+          ? 'Analyze the nutrition of this food and respond only with the JSON.'
+          : 'Analyze how this food will affect my health based on my medical profile and respond only with the JSON.');
+    contentArr.push({ type: 'text', text: userText });
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: contentArr }]
+      })
+    });
+
+    const data = await res.json();
+    const rawText = (data.content || []).find(b => b.type === 'text')?.text || '';
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    renderResult(parsed);
+    document.getElementById('howBox').style.display = 'none';
+  } catch(err) {
+    showError('Analysis failed. Please try again or check your internet connection.');
+  }
+
+  activeBtn.disabled = false;
+  const label = currentTab === 'analyze' ? ['🔍','Analyze Nutrition'] : ['🔬','Analyze Health Impact'];
+  activeBtn.innerHTML = `${label[0]} ${label[1]}`;
+}
+
+function buildNutritionPrompt() {
+  return `You are a professional nutritionist AI. Carefully analyze the food shown in the image and return ONLY valid JSON with no markdown, no extra text, exactly this structure:
+{
+  "foodName": "Name of the food or meal",
+  "servingSize": "estimated serving description",
+  "calories": 300,
+  "macros": {
+    "protein": "15.2",
+    "carbs": "35.0",
+    "fat": "10.5",
+    "saturatedFat": "3.2",
+    "fiber": "4.5",
+    "sugar": "8.0",
+    "sodium": "520",
+    "cholesterol": "45"
+  },
+  "vitamins": [
+    {"name": "Vitamin A", "amount": "120mcg", "dv": "13"},
+    {"name": "Vitamin C", "amount": "15mg", "dv": "17"},
+    {"name": "Iron", "amount": "2.5mg", "dv": "14"},
+    {"name": "Calcium", "amount": "80mg", "dv": "8"}
+  ],
+  "gi": "Medium",
+  "healthScore": 72,
+  "dietTags": ["Gluten-free","High Protein"],
+  "tip": "A brief practical tip about eating this food."
+}
+All numbers as strings. Be accurate with realistic estimates.`;
+}
+
+function buildImpactPrompt() {
+  const f = profile || {};
+  const lines = [];
+  if (f.name) lines.push(`Patient: ${f.name}, Age: ${f.age||'?'}, Gender: ${f.gender||'?'}, Blood Group: ${f.blood||'?'}, Weight: ${f.weight||'?'}kg, Height: ${f.height||'?'}cm, BMI: ${f.bmi||'?'}`);
+  if (f.bp_sys) lines.push(`Blood Pressure: ${f.bp_sys}/${f.bp_dia} mmHg, Pulse: ${f.pulse||'?'} bpm, SpO2: ${f.spo2||'?'}%`);
+  if (f.glucose_f) lines.push(`Blood Sugar — Fasting: ${f.glucose_f} mg/dL, PP: ${f.glucose_pp||'?'} mg/dL, HbA1c: ${f.hba1c||'?'}%, Random: ${f.glucose_r||'?'} mg/dL`);
+  if (f.hb) lines.push(`CBC — Hemoglobin: ${f.hb} g/dL, HCT: ${f.hct||'?'}%, WBC: ${f.wbc||'?'}, Platelets: ${f.plt||'?'}, RBC: ${f.rbc||'?'}, MCV: ${f.mcv||'?'}`);
+  if (f.chol) lines.push(`Lipid — Total Chol: ${f.chol}, LDL: ${f.ldl||'?'}, HDL: ${f.hdl||'?'}, TG: ${f.tg||'?'}, VLDL: ${f.vldl||'?'}`);
+  if (f.creatinine) lines.push(`Kidney — Creatinine: ${f.creatinine} mg/dL, Urea: ${f.urea||'?'}, BUN: ${f.bun||'?'}, eGFR: ${f.egfr||'?'}, Uric Acid: ${f.uric||'?'}`);
+  if (f.sodium) lines.push(`Electrolytes — Na: ${f.sodium}, K: ${f.potassium||'?'}, Cl: ${f.chloride||'?'}, Ca: ${f.calcium||'?'}, Mg: ${f.mag||'?'}, Phos: ${f.phos||'?'}`);
+  if (f.bili_t) lines.push(`Liver — Bilirubin Total: ${f.bili_t}, Direct: ${f.bili_d||'?'}, AST/SGOT: ${f.ast||'?'}, ALT/SGPT: ${f.alt||'?'}, ALP: ${f.alp||'?'}, GGT: ${f.ggt||'?'}, Albumin: ${f.albumin||'?'}`);
+  if (f.tsh) lines.push(`Thyroid — TSH: ${f.tsh}, T3: ${f.t3||'?'}, T4: ${f.t4||'?'}, FT4: ${f.ft4||'?'}`);
+  if (f.vitd) lines.push(`Nutrition — Vit D: ${f.vitd}, B12: ${f.b12||'?'}, Iron: ${f.iron||'?'}, Ferritin: ${f.ferritin||'?'}, CRP: ${f.crp||'?'}, ESR: ${f.esr||'?'}`);
+  if (f.conditions?.length) lines.push(`Diagnosed: ${f.conditions.join(', ')}`);
+  if (f.allergies) lines.push(`Allergies: ${f.allergies}`);
+  if (f.meds) lines.push(`Medications: ${f.meds}`);
+  const medStr = lines.length ? lines.join('\n') : 'No profile provided — give general population advice for all organ systems';
+
+  return `You are a senior clinical dietitian and physician AI. Produce a COMPREHENSIVE, DEEPLY DETAILED food-health compatibility report for this patient.
+
+PATIENT MEDICAL PROFILE:
+${medStr}
+
+INSTRUCTIONS:
+- Analyze the food thoroughly for every organ system listed below
+- For BP: explicitly state if food is GOOD or BAD for HIGH blood pressure AND LOW blood pressure separately
+- For Sugar: state effect on fasting sugar, post-meal spike, and HbA1c long-term
+- For Liver: analyze fat content, processed ingredients, detox impact, enzyme effects
+- For Kidney: analyze protein load, sodium, potassium, phosphorus, purine content
+- Give specific numbers from the food and compare to patient's actual lab values
+- Every section must have detailed multi-sentence analysis, NOT generic statements
+- boostMeal items must directly reference patient's actual abnormal values
+
+Return ONLY valid JSON (no markdown, no text outside JSON):
+{
+  "foodName": "exact food name",
+  "servingSize": "estimated portion",
+  "calories": 350,
+  "overallScore": 74,
+  "overallVerdict": "Eat with Caution",
+  "overallSummary": "2-3 sentence personalized summary referencing patient name and their actual values like BP 145/92 or HbA1c 7.2%",
+  "compatibilityGrade": "C+",
+  "organs": [
+    {
+      "id": "bp",
+      "name": "Blood Pressure",
+      "icon": "🫀",
+      "score": 60,
+      "status": "caution",
+      "patientStatus": "Hypertension Stage 1 (145/92 mmHg)",
+      "normalRange": "Systolic 90-120 / Diastolic 60-80 mmHg",
+      "yourValues": "145/92 mmHg — Stage 1 Hypertension",
+      "foodContent": "Sodium: 820mg | Potassium: 280mg | Saturated fat: 6g | Magnesium: 18mg",
+      "highBP": {
+        "verdict": "BAD",
+        "score": 35,
+        "reason": "This food contains 820mg sodium — 36% of your 2300mg daily limit in one meal. For your BP of 145/92, high sodium causes the kidneys to retain water, increasing blood volume and directly raising systolic pressure. The saturated fat also stiffens arterial walls, making hypertension harder to control. Each 100mg reduction in sodium typically lowers systolic BP by 1-2 mmHg.",
+        "advice": "Ask to have this prepared with no added salt. Avoid any pickle, papad, or chutney alongside. Drink a glass of water after to dilute sodium load."
+      },
+      "lowBP": {
+        "verdict": "GOOD",
+        "score": 80,
+        "reason": "For someone with low blood pressure (hypotension <90/60), the moderate sodium in this food can actually help raise blood pressure by increasing fluid retention. The calories and carbohydrates also prevent post-meal hypotension by maintaining blood volume.",
+        "advice": "People with low BP can eat this freely. Adding a pinch of extra salt and eating smaller, more frequent portions helps maintain BP stability."
+      },
+      "analysis": "The high sodium content (820mg) is a significant concern for hypertensive patients. Sodium causes vasoconstriction and fluid retention, both of which elevate blood pressure. Your current BP of 145/92 already indicates Stage 1 Hypertension — adding a high-sodium meal can cause temporary spikes of 10-15 mmHg, increasing stroke and cardiac risk.",
+      "tip": "Request low-salt preparation. Pair with potassium-rich banana or orange to counteract sodium effects — potassium helps kidneys excrete excess sodium."
+    },
+    {
+      "id": "sugar",
+      "name": "Blood Sugar",
+      "icon": "🩸",
+      "score": 55,
+      "status": "caution",
+      "patientStatus": "Pre-diabetic (Fasting 112 mg/dL, HbA1c 6.1%)",
+      "normalRange": "Fasting: 70-100 mg/dL | PP: <140 mg/dL | HbA1c: <5.7%",
+      "yourValues": "Fasting: 112 mg/dL (HIGH) | HbA1c: 6.1% (Pre-diabetic range)",
+      "foodContent": "Carbohydrates: 48g | Sugar: 12g | Fiber: 2g | Glycemic Index: High (72) | Glycemic Load: 34",
+      "fastingEffect": {
+        "verdict": "CAUTION",
+        "reason": "Your fasting glucose is already 112 mg/dL (pre-diabetic range of 100-125). This food's high GI of 72 and 48g carbs will cause rapid glucose absorption. Eaten early morning on an empty stomach, it could push your fasting equivalent towards 140-160 mg/dL temporarily."
+      },
+      "postMealEffect": {
+        "verdict": "BAD",
+        "peakSpike": "Expected peak: +60-80 mg/dL above baseline",
+        "reason": "High glycemic index food causes rapid blood sugar spike 30-60 minutes after eating. With your baseline fasting at 112, post-meal sugar could reach 170-190 mg/dL — entering diabetic range (>140 PP is abnormal). Low fiber (2g) means no buffering of glucose absorption."
+      },
+      "longTermHbA1c": {
+        "verdict": "CAUTION",
+        "reason": "Your HbA1c of 6.1% shows 3-month average sugar is elevated. Regular consumption of high-GI foods like this will gradually push HbA1c further towards 6.5% (diabetes threshold). Each 0.1% rise in HbA1c increases cardiovascular risk by ~7%."
+      },
+      "analysis": "With pre-diabetic status (HbA1c 6.1%, fasting 112 mg/dL), this food requires careful portion control. The 48g carbohydrate load combined with low fiber creates a sharp glycemic curve. Half the portion with added fiber (salad, dal) would significantly reduce post-meal spike.",
+      "tip": "Eat this as part of a mixed meal — add protein (curd/dal) and fiber first, then the main food. Walk for 15 minutes after eating to use up glucose. Avoid this food alone as a snack."
+    },
+    {
+      "id": "liver",
+      "name": "Liver Health",
+      "icon": "🫁",
+      "score": 72,
+      "status": "caution",
+      "patientStatus": "Mild fatty liver (ALT 52 U/L, elevated)",
+      "normalRange": "AST: 10-40 U/L | ALT: 7-56 U/L | Bilirubin: 0.2-1.2 mg/dL | GGT: 9-48",
+      "yourValues": "AST: 38, ALT: 52 (borderline high), Bilirubin: 1.1, GGT: 42",
+      "foodContent": "Total fat: 18g | Saturated fat: 6g | Trans fat: 0.5g | Processed ingredients: moderate | Refined carbs: high",
+      "liverAnalysis": {
+        "fatLoad": "This food contains 18g total fat including 6g saturated fat and 0.5g trans fat. For your already-elevated ALT (52 U/L suggesting mild liver stress), excess dietary fat — especially saturated and trans fat — worsens hepatic fat accumulation in fatty liver disease. The liver must work harder to process and metabolize this fat load.",
+        "sugarLoad": "The 48g carbohydrates with high GI convert rapidly to glucose. Excess glucose in the liver is converted to fat (de novo lipogenesis), directly worsening Non-Alcoholic Fatty Liver Disease (NAFLD). Your elevated ALT already suggests this process is ongoing.",
+        "detox": "Processed ingredients in this food require liver detoxification. Your GGT at 42 (borderline) suggests the liver's detox pathways are under some stress. Frequent consumption increases this burden.",
+        "verdict": "Occasional consumption acceptable. Daily eating is risky for your liver given your current enzyme levels."
+      },
+      "analysis": "Your ALT of 52 is borderline elevated, suggesting your liver is under mild stress — likely early fatty liver. This food's combination of saturated fat (6g), high-GI carbs, and moderate processing increases hepatic fat deposition. The liver needs lighter, plant-based meals with antioxidants (turmeric, leafy greens) to recover.",
+      "tip": "Add a pinch of turmeric and avoid frying. Curcumin actively reduces liver inflammation and ALT levels. Limit this food to 2-3 times/week maximum given your liver values."
+    },
+    {
+      "id": "kidney",
+      "name": "Kidney Health",
+      "icon": "🫘",
+      "score": 78,
+      "status": "good",
+      "patientStatus": "Normal kidney function (Creatinine 0.9, eGFR 88)",
+      "normalRange": "Creatinine: 0.6-1.2 | eGFR: >60 | Urea: 15-45 | Uric Acid: 3.5-7.2",
+      "yourValues": "Creatinine: 0.9 (normal) | eGFR: 88 (normal) | Urea: 28 | Uric Acid: 6.1",
+      "foodContent": "Protein: 14g | Sodium: 820mg | Potassium: 280mg | Phosphorus: ~160mg | Purines: moderate",
+      "kidneyAnalysis": {
+        "proteinLoad": "14g protein per serving is moderate and well within safe limits for your eGFR of 88. Kidneys with normal function (eGFR >60) can handle up to 0.8g protein/kg body weight daily. Your creatinine at 0.9 (normal range) confirms adequate filtration capacity.",
+        "sodiumLoad": "820mg sodium is HIGH. Kidneys must work significantly harder to excrete this sodium load. While your current creatinine is normal, repeated high-sodium meals stress glomerular filtration over time and can gradually reduce eGFR. With your Uric Acid at 6.1 (approaching upper limit of 7.2), sodium retention also increases uric acid concentration.",
+        "potassiumPhosphorus": "Potassium 280mg is moderate and safe for your kidney function. Phosphorus ~160mg is within acceptable range. No restrictions needed at your current eGFR of 88.",
+        "uricAcid": "Your Uric Acid is 6.1 mg/dL — approaching the upper limit of 7.2. This food has moderate purine content. While not immediately dangerous, frequent consumption could push uric acid higher, increasing gout risk."
+      },
+      "analysis": "Your kidneys are functioning normally (eGFR 88, creatinine 0.9). The main concern is the high sodium content (820mg) which creates unnecessary filtration burden. With your uric acid at 6.1 (borderline), you should be mindful of purine-rich foods. Overall kidney risk is LOW to MODERATE for occasional consumption.",
+      "tip": "Drink 2-3 glasses of water after this meal to help kidneys flush out the sodium and metabolic waste efficiently. Avoid adding extra salt or salty condiments."
+    },
+    {
+      "id": "cholesterol",
+      "name": "Heart & Cholesterol",
+      "icon": "💊",
+      "score": 65,
+      "status": "caution",
+      "patientStatus": "Borderline high cholesterol (Total: 215, LDL: 138)",
+      "normalRange": "Total Chol: <200 | LDL: <100 | HDL: >40(M)/>50(F) | TG: <150",
+      "yourValues": "Total: 215 (high) | LDL: 138 (high) | HDL: 42 (borderline low) | TG: 165 (high)",
+      "foodContent": "Saturated fat: 6g | Trans fat: 0.5g | Dietary cholesterol: 45mg | Omega-3: negligible",
+      "analysis": "Your lipid profile shows multiple concerns: LDL 138 (should be <100), Total cholesterol 215, and TG 165. This food's 6g saturated fat directly raises LDL cholesterol — each gram of saturated fat raises LDL by approximately 2-3 mg/dL. The 0.5g trans fat is particularly harmful, simultaneously raising LDL and lowering HDL. For your already low HDL of 42, this food does nothing to help and may worsen your ratio.",
+      "tip": "If eating this, pair with soluble fiber (oats, psyllium, dal) which binds cholesterol in the gut. Avoid this food daily — limit to twice per week maximum given your lipid values."
+    },
+    {
+      "id": "hemoglobin",
+      "name": "Hemoglobin & Blood",
+      "icon": "💉",
+      "score": 70,
+      "status": "caution",
+      "patientStatus": "Mild anemia (Hb 10.8 g/dL, low)",
+      "normalRange": "Hb: M 13-17 / F 12-15 g/dL | RBC: 4.5-5.9 | MCV: 80-100 fL",
+      "yourValues": "Hb: 10.8 g/dL (LOW) | RBC: 3.6 (LOW) | MCV: 76 fL (low — microcytic)",
+      "foodContent": "Iron: 2.1mg | Vitamin C: 0mg | Vitamin B12: 0.2mcg | Folate: 12mcg",
+      "analysis": "Your hemoglobin of 10.8 g/dL indicates mild anemia, and MCV of 76 fL suggests iron-deficiency anemia (microcytic). This food provides 2.1mg iron, but critically contains NO Vitamin C — without Vitamin C, non-heme iron absorption drops to only 2-5%. Your body desperately needs iron; add a source of Vitamin C (lemon juice, tomato) to this meal to increase iron absorption to 15-20%.",
+      "tip": "Squeeze lemon juice over this food before eating — this simple step triples iron absorption. Avoid tea or coffee within 1 hour as tannins block iron absorption completely."
+    },
+    {
+      "id": "thyroid",
+      "name": "Thyroid",
+      "icon": "⚡",
+      "score": 85,
+      "status": "good",
+      "patientStatus": "Normal thyroid (TSH 2.3 mIU/L)",
+      "normalRange": "TSH: 0.4-4.0 mIU/L | T3: 80-200 ng/dL | T4: 5.1-14.1 mcg/dL",
+      "yourValues": "TSH: 2.3 (normal) | T3: 145 (normal) | T4: 9.8 (normal)",
+      "foodContent": "Iodine: moderate | Goitrogens: none detected | Selenium: trace",
+      "analysis": "Your thyroid function is normal (TSH 2.3). This food contains no significant goitrogenic substances (compounds that interfere with thyroid function). Moderate iodine content actually supports thyroid hormone production. No thyroid-related concerns with this food.",
+      "tip": "No specific thyroid restriction for this food. If you were on thyroid medication, take it 2-4 hours away from meals for proper absorption."
+    },
+    {
+      "id": "digestion",
+      "name": "Digestive & Gut",
+      "icon": "🌿",
+      "score": 72,
+      "status": "caution",
+      "patientStatus": "No major GI conditions noted",
+      "normalRange": "Normal digestion, regular bowel movements",
+      "yourValues": "No GI conditions in profile",
+      "foodContent": "Fiber: 2g (LOW) | Spices: moderate | Oil/fat: 18g | Processing level: medium",
+      "analysis": "This food is relatively low in fiber (2g vs recommended 25-35g/day). Low fiber meals slow gut motility and reduce beneficial gut bacteria. The 18g fat content will stimulate bile release, which is normal, but high-fat meals can cause bloating in sensitive individuals. Moderate spices are acceptable for most people.",
+      "tip": "Always eat a small salad or raw vegetables before this meal to add fiber and improve digestion. Eating slowly and chewing well reduces digestive strain significantly."
+    },
+    {
+      "id": "weight",
+      "name": "Weight & Metabolism",
+      "icon": "⚖️",
+      "score": 68,
+      "status": "caution",
+      "patientStatus": "Overweight (BMI 27.4)",
+      "normalRange": "BMI: 18.5-24.9 | Waist: M <90cm F <80cm",
+      "yourValues": "BMI: 27.4 (Overweight) | Age: 45 | Metabolic rate: reduced with age",
+      "foodContent": "Calories: 350 kcal | Carbs: 48g | Fat: 18g | Protein: 14g | Caloric density: HIGH",
+      "analysis": "At BMI 27.4, you are overweight and every high-calorie meal makes it harder to reach healthy weight. This 350 kcal serving represents ~17% of a 2000 kcal daily target. The high carbohydrate and fat combination is particularly lipogenic (fat-forming). Your age (45) means metabolic rate is ~5% slower per decade than at 25 — the same food causes more fat storage than it would have 20 years ago.",
+      "tip": "Eat half the portion, eat slowly, and wait 20 minutes before deciding on seconds. Your brain needs 20 minutes to register fullness. Pair with a large glass of water before the meal."
+    },
+    {
+      "id": "immunity",
+      "name": "Immunity & Inflammation",
+      "icon": "🛡️",
+      "score": 75,
+      "status": "good",
+      "patientStatus": "Mild inflammation (CRP 2.8)",
+      "normalRange": "CRP: <3 mg/L | ESR: M <15 F <20 mm/hr",
+      "yourValues": "CRP: 2.8 (borderline) | ESR: 14 (borderline high)",
+      "foodContent": "Antioxidants: low-moderate | Processed ingredients: moderate | Omega-3: negligible | Omega-6: high",
+      "analysis": "Your CRP of 2.8 mg/L is borderline elevated, suggesting low-grade systemic inflammation. This food has a high omega-6 to omega-3 ratio which promotes inflammatory pathways. However, it contains some antioxidants from natural ingredients. The moderate processing level introduces preservatives that mildly activate immune response.",
+      "tip": "Add anti-inflammatory spices: turmeric, black pepper, ginger. These directly counteract the inflammatory omega-6 load and may help bring your CRP down over time."
+    }
+  ],
+  "foodNutrientSummary": {
+    "calories": 350,
+    "protein": "14g",
+    "carbs": "48g",
+    "fat": "18g",
+    "fiber": "2g",
+    "sugar": "12g",
+    "sodium": "820mg",
+    "keyNutrients": ["Iron 2.1mg", "Calcium 80mg", "Vitamin A 120mcg", "Potassium 280mg"]
+  },
+  "goodFor": ["Provides quick energy", "Moderate protein for muscle maintenance", "Good source of B vitamins"],
+  "badFor": ["High sodium worsens hypertension", "High GI spikes blood sugar", "Saturated fat raises LDL cholesterol", "Low fiber poor for gut health"],
+  "boostMeal": {
+    "headline": "Add these to make this meal medically suitable for YOU",
+    "addItems": [
+      {
+        "item": "Lemon juice (squeeze over food)",
+        "reason": "Your Hb is 10.8 g/dL (anemia). Vitamin C in lemon triples iron absorption from this food — going from ~3% to ~15% absorption rate",
+        "benefit": "Iron Absorption +3x",
+        "icon": "🍋",
+        "priority": "high"
+      },
+      {
+        "item": "Cucumber + tomato salad (side)",
+        "reason": "Your BMI is 27.4 and blood sugar 112 — this adds fiber and water content, slowing glucose absorption and adding 0 kcal bulk to keep you fuller",
+        "benefit": "Sugar Control + Weight",
+        "icon": "🥗",
+        "priority": "high"
+      },
+      {
+        "item": "Turmeric + black pepper pinch",
+        "reason": "Your CRP is 2.8 (borderline inflammation) and ALT 52 (liver stress) — curcumin+piperine combination directly reduces liver inflammation and systemic CRP",
+        "benefit": "Liver + Anti-inflammation",
+        "icon": "🌿",
+        "priority": "high"
+      },
+      {
+        "item": "1 tbsp flaxseed powder (mix in)",
+        "reason": "Your LDL is 138 and TG is 165 — omega-3 ALA in flaxseeds reduces LDL by 5-10% and lowers triglycerides with regular use",
+        "benefit": "Cholesterol Control",
+        "icon": "🌾",
+        "priority": "medium"
+      },
+      {
+        "item": "Small bowl of curd / buttermilk",
+        "reason": "Your post-meal blood sugar spike will be high (HbA1c 6.1%) — probiotics in curd slow carbohydrate digestion and reduce glucose peak by 15-20%",
+        "benefit": "Blood Sugar Buffer",
+        "icon": "🥛",
+        "priority": "medium"
+      },
+      {
+        "item": "2 glasses of water before eating",
+        "reason": "Your BP is 145/92 and sodium intake from this meal is high (820mg) — water dilutes sodium and reduces blood pressure spike. Also aids kidney sodium excretion (eGFR 88)",
+        "benefit": "BP + Kidney Protection",
+        "icon": "💧",
+        "priority": "medium"
+      }
+    ],
+    "removeOrReduce": [
+      {
+        "item": "Salt / Extra salt / Pickle / Papad",
+        "reason": "Your BP is 145/92 mmHg — this food already has 820mg sodium. Adding pickle (500-800mg sodium) would take you close to your entire daily limit in one meal",
+        "icon": "🧂"
+      },
+      {
+        "item": "Extra ghee or butter",
+        "reason": "Your LDL is 138 and your liver ALT is 52 — additional saturated fat from ghee worsens both cholesterol and fatty liver simultaneously",
+        "icon": "🧈"
+      },
+      {
+        "item": "Sugary drink alongside",
+        "reason": "Your fasting sugar is 112 and HbA1c 6.1% — a sweet drink adds 25-40g sugar on top of this meal's 48g carbs, causing a severe glycemic spike",
+        "icon": "🥤"
+      }
+    ],
+    "cookingTips": [
+      "Request steamed or grilled preparation instead of fried — reduces fat from 18g to ~8g and removes trans fat entirely",
+      "Use mustard oil instead of refined oil — mustard oil's omega-3 content helps your LDL of 138 and its lower smoke point means less oxidation",
+      "Add garlic while cooking — allicin in garlic is clinically proven to lower systolic BP by 4-7 mmHg, directly helping your 145/92",
+      "Reduce salt by 50% during cooking — you won't notice the taste difference but your kidneys and BP will benefit immediately"
+    ],
+    "mealPairings": "BEST: Start with 1 cup dal or lentil soup (adds protein + fiber to slow glucose absorption). Then eat this meal. Finish with 1 small bowl of curd (probiotics buffer post-meal sugar). This sequence can reduce your blood sugar spike by 30-40% compared to eating this food alone. Also reduces effective caloric density helping your BMI of 27.4."
+  },
+  "whenToEat": "Best time: Lunch (12-2 PM). Your insulin sensitivity is highest midday, reducing glucose spike. Worst time: dinner/night when metabolism is slowest — especially risky given your pre-diabetic status.",
+  "howMuch": "Half of normal portion (175 kcal) as part of a balanced meal with dal, vegetables, and curd. Given BMI 27.4 and pre-diabetic status, full portion alone is too glycemic and calorie-dense.",
+  "medicationInteractions": "Check if any of your medications interact with high potassium or sodium foods. If on ACE inhibitors for BP — high potassium foods need monitoring. If on Metformin — high-carb meals like this require extra monitoring of post-meal glucose.",
+  "alternatives": [
+    {"food": "Brown rice / Millets instead of white rice", "reason": "GI drops from 72 to 50, adding 4x more fiber — directly improves your HbA1c 6.1% and BMI 27.4 over time"},
+    {"food": "Grilled/steamed version instead of fried", "reason": "Cuts calories by 40% and removes trans fat — helps your LDL 138 and liver ALT 52 simultaneously"},
+    {"food": "Multigrain roti instead of maida roti", "reason": "Adds iron, B12, zinc and fiber — all directly address your Hb 10.8 anemia and blood sugar control"}
+  ],
+  "doctorNote": "Advise patient to recheck fasting glucose and HbA1c in 3 months; pre-diabetic status combined with elevated BP and borderline LDL suggests early metabolic syndrome — dietary intervention is critical now before pharmacological management becomes necessary."
+}
+
+ABSOLUTE RULES:
+1. Every "reason" in boostMeal MUST quote the patient's actual numbers from their profile
+2. highBP and lowBP sections MUST both be present in blood pressure organ with separate verdicts
+3. sugar organ MUST have fastingEffect, postMealEffect, and longTermHbA1c sub-sections
+4. liver organ MUST have liverAnalysis with fatLoad, sugarLoad, detox sub-fields
+5. kidney organ MUST have kidneyAnalysis with proteinLoad, sodiumLoad, potassiumPhosphorus sub-fields
+6. All scores are integers 0-100. All text must be specific, not generic.
+7. If patient has no profile data, use general population values but still provide full structure.`;
+}
+
+// ===== RENDER RESULT =====
+function renderResult(data) {
+  const area = document.getElementById('resultArea');
+  if (currentTab === 'analyze') renderNutrition(data, area);
+  else renderImpact(data, area);
+}
+
+function renderNutrition(d, area) {
+  const bars = [
+    {label:'Protein', val:d.macros?.protein, unit:'g', color:'#4ecb71', max:50},
+    {label:'Carbohydrates', val:d.macros?.carbs, unit:'g', color:'#f0c040', max:100},
+    {label:'Fat', val:d.macros?.fat, unit:'g', color:'#f07060', max:65},
+    {label:'Fiber', val:d.macros?.fiber, unit:'g', color:'#60c8a0', max:30},
+    {label:'Sugar', val:d.macros?.sugar, unit:'g', color:'#e080c0', max:50},
+    {label:'Sodium', val:d.macros?.sodium, unit:'mg', color:'#8090e0', max:2300},
+    {label:'Saturated Fat', val:d.macros?.saturatedFat, unit:'g', color:'#e09050', max:20},
+    {label:'Cholesterol', val:d.macros?.cholesterol, unit:'mg', color:'#c0a060', max:300},
+  ];
+
+  const tags = (d.dietTags||[]).map(t=>`<span style="background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--green)">${t}</span>`).join('');
+  const vitamins = (d.vitamins||[]).map(v=>`<div class="chip"><b>${v.name}</b>: ${v.amount}${v.dv ? ` (${v.dv}% DV)` : ''}</div>`).join('');
+  const barHTML = bars.filter(b=>b.val).map(b=>{
+    const pct = Math.min(100, (parseFloat(b.val)/b.max)*100)||0;
+    return `<div class="nutrient-bar"><div class="nutrient-row"><span class="nutrient-label">${b.label}</span><span class="nutrient-value">${b.val} ${b.unit}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${b.color}"></div></div></div>`;
+  }).join('');
+
+  const gi = d.gi ? `<span style="background:var(--bg3);border-radius:20px;padding:3px 11px;font-size:11px;color:var(--text2);border:1px solid var(--border2)">GI: ${d.gi}</span>` : '';
+  const hs = d.healthScore ? `<span style="background:var(--bg3);border-radius:20px;padding:3px 11px;font-size:11px;color:${d.healthScore>=70?'var(--green)':d.healthScore>=50?'var(--yellow)':'var(--red)'};border:1px solid var(--border2)">Health Score: ${d.healthScore}/100</span>` : '';
+
+  area.innerHTML = `<div class="result">
+    <div class="result-header">
+      <div class="result-name">${d.foodName||'Food Analysis'}</div>
+      <div class="result-sub">${d.servingSize||''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${gi}${hs}${tags}</div>
+    </div>
+    <div class="section" style="text-align:center">
+      <div class="section-title">CALORIES</div>
+      <div><span class="cal-num">${d.calories||'—'}</span> <span class="cal-unit">kcal per serving</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">MACRONUTRIENTS</div>
+      ${barHTML}
+    </div>
+    ${vitamins ? `<div class="section"><div class="section-title">VITAMINS & MINERALS</div><div class="chip-grid">${vitamins}</div></div>` : ''}
+    ${d.tip ? `<div class="section"><div class="section-title">💡 TIP</div><p style="color:var(--text2);font-size:13px;line-height:1.65;margin:0">${d.tip}</p></div>` : ''}
+  </div>`;
+}
+
+function scoreCol(sc){return sc>=75?'#4ecb71':sc>=50?'#f0c040':'#f07060';}
+function scoreBg(sc){return sc>=75?'#0a2218':sc>=50?'#1a1508':'#1e0c08';}
+function scoreBdr(sc){return sc>=75?'#1a4a28':sc>=50?'#4a3808':'#6a2018';}
+function scoreLbl(sc){return sc>=75?'GOOD':sc>=50?'CAUTION':'⚠ WARNING';}
+function verdictChip(v){
+  if(!v) return '';
+  const t=v.toUpperCase();
+  const isGood=t==='GOOD'||t==='EXCELLENT'||t==='SAFE';
+  const isBad=t==='BAD'||t==='AVOID'||t==='POOR';
+  const col=isGood?'#4ecb71':isBad?'#f07060':'#f0c040';
+  const bg=isGood?'#0a2218':isBad?'#1e0808':'#1a1508';
+  const bdr=isGood?'#1a4a28':isBad?'#5a1818':'#4a3808';
+  const icon=isGood?'✅':isBad?'❌':'⚠️';
+  return `<span class="org-verdict-chip" style="color:${col};background:${bg};border-color:${bdr}">${icon} ${v}</span>`;
+}
+
+function renderOrgan(o){
+  const sc=o.score||0;
+  const col=scoreCol(sc), bg=scoreBg(sc), bdr=scoreBdr(sc), lbl=scoreLbl(sc);
+  const pct=Math.min(100,sc);
+
+  // Header info row
+  const infoRow = [
+    o.normalRange?`<div class="org-info-row"><span class="org-info-label">Normal Range</span><span class="org-info-val">${o.normalRange}</span></div>`:'',
+    o.yourValues?`<div class="org-info-row"><span class="org-info-label">Your Values</span><span class="org-info-val" style="color:${col}">${o.yourValues}</span></div>`:'',
+    o.foodContent?`<div class="org-info-row"><span class="org-info-label">Food Content</span><span class="org-info-val">${o.foodContent}</span></div>`:'',
+  ].join('');
+
+  // BP special section
+  let specialHTML = '';
+  if(o.id==='bp' && (o.highBP||o.lowBP)){
+    const hbp=o.highBP||{}, lbp=o.lowBP||{};
+    const hCol=hbp.verdict?scoreCol(hbp.score||50):'#8ca89a';
+    const lCol=lbp.verdict?scoreCol(lbp.score||50):'#8ca89a';
+    specialHTML=`
+    <div class="org-bp-grid">
+      <div class="org-bp-card" style="border-color:${hCol}30;background:${scoreBg(hbp.score||50)}">
+        <div class="org-bp-title" style="color:${hCol}">🔺 HIGH BLOOD PRESSURE</div>
+        ${verdictChip(hbp.verdict)}
+        <div class="org-sub-text">${hbp.reason||''}</div>
+        ${hbp.advice?`<div class="rpt-tip">💡 ${hbp.advice}</div>`:''}
+      </div>
+      <div class="org-bp-card" style="border-color:${lCol}30;background:${scoreBg(lbp.score||75)}">
+        <div class="org-bp-title" style="color:${lCol}">🔻 LOW BLOOD PRESSURE</div>
+        ${verdictChip(lbp.verdict)}
+        <div class="org-sub-text">${lbp.reason||''}</div>
+        ${lbp.advice?`<div class="rpt-tip">💡 ${lbp.advice}</div>`:''}
+      </div>
+    </div>`;
+  }
+
+  // Sugar special section
+  if(o.id==='sugar' && (o.fastingEffect||o.postMealEffect||o.longTermHbA1c)){
+    const fe=o.fastingEffect||{}, pm=o.postMealEffect||{}, lt=o.longTermHbA1c||{};
+    specialHTML=`
+    <div class="org-sugar-grid">
+      ${fe.verdict?`<div class="org-sugar-card">
+        <div class="org-sugar-label">FASTING SUGAR EFFECT</div>
+        ${verdictChip(fe.verdict)}
+        <div class="org-sub-text">${fe.reason||''}</div>
+      </div>`:''}
+      ${pm.verdict?`<div class="org-sugar-card">
+        <div class="org-sugar-label">POST-MEAL SPIKE</div>
+        ${verdictChip(pm.verdict)}
+        ${pm.peakSpike?`<div class="org-spike-badge">📈 ${pm.peakSpike}</div>`:''}
+        <div class="org-sub-text">${pm.reason||''}</div>
+      </div>`:''}
+      ${lt.verdict?`<div class="org-sugar-card">
+        <div class="org-sugar-label">LONG TERM (HbA1c)</div>
+        ${verdictChip(lt.verdict)}
+        <div class="org-sub-text">${lt.reason||''}</div>
+      </div>`:''}
+    </div>`;
+  }
+
+  // Liver special section
+  if(o.id==='liver' && o.liverAnalysis){
+    const la=o.liverAnalysis;
+    specialHTML=`<div class="org-sub-section">
+      ${la.fatLoad?`<div class="org-sub-item"><div class="org-sub-label">🧈 Fat Load on Liver</div><div class="org-sub-text">${la.fatLoad}</div></div>`:''}
+      ${la.sugarLoad?`<div class="org-sub-item"><div class="org-sub-label">🍬 Sugar & Carb Load</div><div class="org-sub-text">${la.sugarLoad}</div></div>`:''}
+      ${la.detox?`<div class="org-sub-item"><div class="org-sub-label">🧪 Detox Burden</div><div class="org-sub-text">${la.detox}</div></div>`:''}
+      ${la.verdict?`<div class="org-liver-verdict">📋 ${la.verdict}</div>`:''}
+    </div>`;
+  }
+
+  // Kidney special section
+  if(o.id==='kidney' && o.kidneyAnalysis){
+    const ka=o.kidneyAnalysis;
+    specialHTML=`<div class="org-sub-section">
+      ${ka.proteinLoad?`<div class="org-sub-item"><div class="org-sub-label">🥩 Protein Load</div><div class="org-sub-text">${ka.proteinLoad}</div></div>`:''}
+      ${ka.sodiumLoad?`<div class="org-sub-item"><div class="org-sub-label">🧂 Sodium Load</div><div class="org-sub-text">${ka.sodiumLoad}</div></div>`:''}
+      ${ka.potassiumPhosphorus?`<div class="org-sub-item"><div class="org-sub-label">⚗️ Potassium & Phosphorus</div><div class="org-sub-text">${ka.potassiumPhosphorus}</div></div>`:''}
+      ${ka.uricAcid?`<div class="org-sub-item"><div class="org-sub-label">🔬 Uric Acid Risk</div><div class="org-sub-text">${ka.uricAcid}</div></div>`:''}
+    </div>`;
+  }
+
+  return `<div class="rpt-organ" style="background:${bg};border:1px solid ${bdr}">
+    <div class="rpt-organ-header">
+      <div class="rpt-organ-left">
+        <span class="rpt-organ-icon">${o.icon||'•'}</span>
+        <div>
+          <div class="rpt-organ-name">${o.name}</div>
+          <div class="rpt-organ-status">${o.patientStatus||''}</div>
+        </div>
+      </div>
+      <div class="rpt-organ-score-block">
+        <div class="rpt-organ-score" style="color:${col}">${sc}%</div>
+        <div class="rpt-organ-lbl" style="color:${col};background:${bdr}25;border:1px solid ${bdr}30">${lbl}</div>
+      </div>
+    </div>
+    <div class="rpt-bar-track" style="margin-bottom:12px"><div class="rpt-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+    ${infoRow}
+    ${specialHTML}
+    ${o.analysis?`<div class="org-analysis">${o.analysis}</div>`:''}
+    ${o.tip?`<div class="rpt-tip">💡 ${o.tip}</div>`:''}
+  </div>`;
+}
+
+function renderImpact(d, area) {
+  const score = d.overallScore || 0;
+  const grade = d.compatibilityGrade || '—';
+  const scoreColor = scoreCol(score);
+  const verdict = d.overallVerdict || 'Analysis Complete';
+  const summary = d.overallSummary || '';
+  const verdictIcon = score>=75?'✅':score>=50?'⚠️':'❌';
+
+  // Score ring
+  const r=42, circ=2*Math.PI*r, dash=circ*(score/100);
+  const ring=`<svg width="110" height="110" viewBox="0 0 110 110">
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="#162a1c" stroke-width="10"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="${scoreColor}" stroke-width="10"
+      stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ/4}" stroke-linecap="round"/>
+    <text x="55" y="50" text-anchor="middle" fill="${scoreColor}" font-size="22" font-weight="700" font-family="Playfair Display,serif">${score}%</text>
+    <text x="55" y="65" text-anchor="middle" fill="#9abfa8" font-size="10" font-family="DM Sans,sans-serif">match</text>
+    <text x="55" y="80" text-anchor="middle" fill="${scoreColor}" font-size="13" font-weight="700" font-family="DM Sans,sans-serif">Grade ${grade}</text>
+  </svg>`;
+
+  // Organ quick-score summary bar
+  const organs = d.organs || d.categories || [];
+  const quickScores = organs.map(o=>{
+    const sc=o.score||0; const col=scoreCol(sc);
+    return `<div class="qs-item">
+      <span class="qs-icon">${o.icon||'•'}</span>
+      <div class="qs-bar-wrap">
+        <div class="qs-label">${o.name||o.system||''}</div>
+        <div class="qs-track"><div class="qs-fill" style="width:${Math.min(100,sc)}%;background:${col}"></div></div>
+      </div>
+      <span class="qs-num" style="color:${col}">${sc}%</span>
+    </div>`;
+  }).join('');
+
+  // Food nutrient snapshot
+  const fns = d.foodNutrientSummary || {};
+  const fnsRows = Object.entries(fns).map(([k,v])=>
+    `<div class="fns-row"><span class="fns-key">${k}</span><span class="fns-val">${v}</span></div>`
+  ).join('');
+
+  // Full organ cards
+  const organCards = organs.map(renderOrgan).join('');
+
+  // Boost meal
+  const bm = d.boostMeal || {};
+  const addItems=(bm.addItems||[]).map(item=>{
+    const pc=item.priority==='high'?'#f07060':item.priority==='medium'?'#f0c040':'#4ecb71';
+    const pt=item.priority==='high'?'HIGH':item.priority==='medium'?'MED':'OPT';
+    return `<div class="boost-item">
+      <div class="boost-item-top">
+        <span class="boost-icon">${item.icon||'➕'}</span>
+        <div class="boost-item-main">
+          <div class="boost-item-name">${item.item}</div>
+          <span class="boost-benefit">${item.benefit||''}</span>
+        </div>
+        <span class="boost-priority" style="color:${pc};border:1px solid ${pc}40;background:${pc}18">${pt}</span>
+      </div>
+      <div class="boost-reason">${item.reason}</div>
+    </div>`;
+  }).join('');
+
+  const removeItems=(bm.removeOrReduce||[]).map(item=>`
+    <div class="reduce-item">
+      <span class="boost-icon">${item.icon||'❌'}</span>
+      <div><div class="reduce-name">${item.item}</div><div class="reduce-reason">${item.reason}</div></div>
+    </div>`).join('');
+
+  const cookTips=(bm.cookingTips||[]).map((t,i)=>`<div class="cook-tip"><span class="cook-num">${i+1}</span><span>${t}</span></div>`).join('');
+
+  const alts=(d.alternatives||[]).map(a=>{
+    const food=typeof a==='string'?a:(a.food||a);
+    const reason=typeof a==='object'?a.reason:'';
+    return `<div class="alt-item"><span class="alt-arrow">→</span><div><div class="alt-food">${food}</div>${reason?`<div class="alt-reason">${reason}</div>`:''}</div></div>`;
+  }).join('');
+
+  area.innerHTML=`<div class="result">
+
+  <!-- HEADER -->
+  <div class="result-header">
+    <div class="result-name">${d.foodName||'Health Impact Report'}</div>
+    <div class="result-sub">${d.servingSize||''}${d.calories?` · ${d.calories} kcal`:''}</div>
+  </div>
+
+  <!-- OVERALL SCORE -->
+  <div class="section rpt-score-section">
+    <div class="rpt-ring">${ring}</div>
+    <div class="rpt-verdict-block">
+      <div class="rpt-verdict-icon">${verdictIcon}</div>
+      <div class="rpt-verdict-text" style="color:${scoreColor}">${verdict}</div>
+      <div class="rpt-verdict-summary">${summary}</div>
+    </div>
+  </div>
+
+  <!-- QUICK SCORE OVERVIEW -->
+  ${quickScores?`<div class="section">
+    <div class="section-title">📊 ALL ORGAN SCORES AT A GLANCE</div>
+    <div class="qs-list">${quickScores}</div>
+  </div>`:''}
+
+  <!-- FOOD NUTRIENT SNAPSHOT -->
+  ${fnsRows?`<div class="section">
+    <div class="section-title">🍽 FOOD NUTRIENTS IN THIS MEAL</div>
+    <div class="fns-grid">${fnsRows}</div>
+  </div>`:''}
+
+  <!-- DETAILED ORGAN REPORT -->
+  <div class="section">
+    <div class="section-title">🔬 DETAILED ORGAN-BY-ORGAN ANALYSIS</div>
+    <div style="display:flex;flex-direction:column;gap:12px">${organCards}</div>
+  </div>
+
+  <!-- BOOST MEAL -->
+  ${addItems?`<div class="section rpt-boost-section">
+    <div class="boost-headline">
+      <span style="font-size:22px">🚀</span>
+      <div>
+        <div class="section-title" style="margin-bottom:2px">MAKE THIS MEAL HEALTHIER FOR YOU</div>
+        <div style="color:var(--text3);font-size:11px">${bm.headline||'Personalized additions based on your reports'}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="color:var(--green);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:10px">➕ ADD TO YOUR MEAL</div>
+      ${addItems}
+    </div>
+    ${removeItems?`<div style="margin-bottom:14px">
+      <div style="color:var(--red);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:10px">⬇ REDUCE / AVOID</div>
+      ${removeItems}
+    </div>`:''}
+    ${cookTips?`<div style="margin-bottom:14px">
+      <div style="color:var(--yellow);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:10px">👨‍🍳 COOKING TIPS FOR YOU</div>
+      ${cookTips}
+    </div>`:''}
+    ${bm.mealPairings?`<div class="rpt-pairing">
+      <div style="color:var(--green);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px">🍽 BEST MEAL PAIRING</div>
+      <div style="color:var(--text2);font-size:13px;line-height:1.65">${bm.mealPairings}</div>
+    </div>`:''}
+  </div>`:''}
+
+  <!-- WHEN & HOW MUCH -->
+  ${(d.whenToEat||d.howMuch)?`<div class="section">
+    <div class="section-title">⏰ EATING GUIDE FOR YOU</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${d.whenToEat?`<div class="rpt-meta-card"><div class="rpt-meta-icon">⏰</div><div class="rpt-meta-title">Best Time</div><div class="rpt-meta-val">${d.whenToEat}</div></div>`:''}
+      ${d.howMuch?`<div class="rpt-meta-card"><div class="rpt-meta-icon">🍽</div><div class="rpt-meta-title">Your Portion</div><div class="rpt-meta-val">${d.howMuch}</div></div>`:''}
+    </div>
+  </div>`:''}
+
+  <!-- MEDICATION INTERACTIONS -->
+  ${d.medicationInteractions&&d.medicationInteractions!=='None identified'?`<div class="section">
+    <div class="section-title">💊 MEDICATION INTERACTIONS</div>
+    <div class="rpt-meds-box">${d.medicationInteractions}</div>
+  </div>`:''}
+
+  <!-- ALTERNATIVES -->
+  ${alts?`<div class="section">
+    <div class="section-title">🔄 HEALTHIER ALTERNATIVES FOR YOU</div>
+    ${alts}
+  </div>`:''}
+
+  <!-- DOCTOR NOTE -->
+  ${d.doctorNote?`<div class="section">
+    <div class="rpt-doctor-note">🩺 <b>Doctor/Dietitian Note:</b> ${d.doctorNote}</div>
+  </div>`:''}
+
+  </div>`;
+
+  // Animate all bars
+  setTimeout(()=>{
+    area.querySelectorAll('.rpt-bar-fill,.qs-fill').forEach(el=>{
+      const w=el.style.width; el.style.width='0';
+      requestAnimationFrame(()=>{ el.style.transition='width 1s ease'; el.style.width=w; });
+    });
+  },80);
+}
+
+function showError(msg) {
+  const e = document.getElementById('errorBox');
+  e.textContent = '⚠️ ' + msg;
+  e.style.display = 'block';
+}
+
+// ===== PROFILE =====
+function openProfile() { document.getElementById('profileModal').style.display = 'block'; }
+function closeProfile() { document.getElementById('profileModal').style.display = 'none'; }
+
+function saveProfile() {
+  profile = {
+    name: v('p_name'), age: v('p_age'), gender: v('p_gender'), blood: v('p_blood'),
+    weight: v('p_weight'), height: v('p_height'), bmi: v('p_bmi'),
+    bp_sys: v('p_bp_sys'), bp_dia: v('p_bp_dia'), pulse: v('p_pulse'), spo2: v('p_spo2'), temp: v('p_temp'),
+    glucose_f: v('p_glucose_f'), glucose_pp: v('p_glucose_pp'), hba1c: v('p_hba1c'), glucose_r: v('p_glucose_r'),
+    hb: v('p_hb'), hct: v('p_hct'), wbc: v('p_wbc'), plt: v('p_plt'), rbc: v('p_rbc'), mcv: v('p_mcv'),
+    chol: v('p_chol'), ldl: v('p_ldl'), hdl: v('p_hdl'), tg: v('p_tg'), vldl: v('p_vldl'),
+    urea: v('p_urea'), bun: v('p_bun'), creatinine: v('p_creatinine'), egfr: v('p_egfr'), uric: v('p_uric'),
+    sodium: v('p_sodium'), potassium: v('p_potassium'), chloride: v('p_chloride'), calcium: v('p_calcium'), mag: v('p_mag'), phos: v('p_phos'),
+    bili_t: v('p_bili_t'), bili_d: v('p_bili_d'), ast: v('p_ast'), alt: v('p_alt'), alp: v('p_alp'), ggt: v('p_ggt'), protein: v('p_protein'), albumin: v('p_albumin'),
+    tsh: v('p_tsh'), t3: v('p_t3'), t4: v('p_t4'), ft4: v('p_ft4'),
+    vitd: v('p_vitd'), b12: v('p_b12'), iron: v('p_iron'), ferritin: v('p_ferritin'), crp: v('p_crp'), esr: v('p_esr'),
+    conditions: ['diabetes','diabetes1','hypertension','heart','kidney','liver','anemia','thyroid','gout','cholesterol','fatty','pcod'].filter(c=>document.getElementById('c_'+c)?.checked).map(c=>({
+      diabetes:'Diabetes T2',diabetes1:'Diabetes T1',hypertension:'Hypertension',heart:'Heart Disease',kidney:'CKD',liver:'Liver Disease',anemia:'Anemia',thyroid:'Thyroid Disorder',gout:'Gout',cholesterol:'High Cholesterol',fatty:'Fatty Liver',pcod:'PCOD/PCOS'
+    }[c])),
+    allergies: v('p_allergies'), meds: v('p_meds'), notes: v('p_notes')
+  };
+  localStorage.setItem('nutriscan_profile', JSON.stringify(profile));
+  renderProfileBtn();
+  closeProfile();
+  updateTabUI();
+}
+
+function v(id) { return document.getElementById(id)?.value || ''; }
+
+function renderProfileBtn() {
+  const btn = document.getElementById('profileBtn');
+  btn.className = 'profile-btn has-profile';
+  document.getElementById('profileBtnIcon').textContent = '✓';
+  document.getElementById('profileBtnText').textContent = profile.name || 'Profile';
+  const chip = document.getElementById('profileChip');
+  chip.style.display = 'flex';
+  document.getElementById('profileChipName').textContent = profile.name || 'My Health Profile';
+  const parts = [];
+  if (profile.blood) parts.push(profile.blood);
+  if (profile.bp_sys) parts.push(`BP ${profile.bp_sys}/${profile.bp_dia}`);
+  if (profile.hb) parts.push(`Hb ${profile.hb}`);
+  if (profile.conditions?.length) parts.push(profile.conditions.slice(0,2).join(', '));
+  document.getElementById('profileChipSub').textContent = parts.join(' · ') || 'Profile saved';
+}
+
+function loadProfileIntoForm() {
+  if (!profile) return;
+  const map = {
+    p_name:'name',p_age:'age',p_gender:'gender',p_blood:'blood',p_weight:'weight',p_height:'height',
+    p_bp_sys:'bp_sys',p_bp_dia:'bp_dia',p_pulse:'pulse',p_spo2:'spo2',p_temp:'temp',
+    p_glucose_f:'glucose_f',p_glucose_pp:'glucose_pp',p_hba1c:'hba1c',p_glucose_r:'glucose_r',
+    p_hb:'hb',p_hct:'hct',p_wbc:'wbc',p_plt:'plt',p_rbc:'rbc',p_mcv:'mcv',
+    p_chol:'chol',p_ldl:'ldl',p_hdl:'hdl',p_tg:'tg',p_vldl:'vldl',
+    p_urea:'urea',p_bun:'bun',p_creatinine:'creatinine',p_egfr:'egfr',p_uric:'uric',
+    p_sodium:'sodium',p_potassium:'potassium',p_chloride:'chloride',p_calcium:'calcium',p_mag:'mag',p_phos:'phos',
+    p_bili_t:'bili_t',p_bili_d:'bili_d',p_ast:'ast',p_alt:'alt',p_alp:'alp',p_ggt:'ggt',p_protein:'protein',p_albumin:'albumin',
+    p_tsh:'tsh',p_t3:'t3',p_t4:'t4',p_ft4:'ft4',
+    p_vitd:'vitd',p_b12:'b12',p_iron:'iron',p_ferritin:'ferritin',p_crp:'crp',p_esr:'esr',
+    p_allergies:'allergies',p_meds:'meds',p_notes:'notes'
+  };
+  Object.entries(map).forEach(([id,key])=>{ const el=document.getElementById(id); if(el && profile[key]) el.value=profile[key]; });
+  const condMap = {diabetes:'c_diabetes',diabetes1:'c_diabetes1',hypertension:'c_hypertension','Heart Disease':'c_heart','CKD':'c_kidney','Liver Disease':'c_liver','Anemia':'c_anemia','Thyroid Disorder':'c_thyroid','Gout':'c_gout','High Cholesterol':'c_cholesterol','Fatty Liver':'c_fatty','PCOD/PCOS':'c_pcod'};
+  (profile.conditions||[]).forEach(c=>{ const el=document.getElementById(condMap[c]); if(el) el.checked=true; });
+}
+
+// Close modal on overlay click
+document.getElementById('profileModal').addEventListener('click', function(e){ if(e.target===this) closeProfile(); });
+</script>
+</body>
+</html>
